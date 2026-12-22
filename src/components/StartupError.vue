@@ -1,4 +1,5 @@
 <script setup lang="ts">
+	import BaseButton from '@/components/ui/BaseButton.vue'
 	import { useTranslate } from '@/composables/useTranslate'
 
 
@@ -23,7 +24,7 @@
 	<main class="startup" role="alert">
 		<h1 class="startup__title">{{ t('Title') }}</h1>
 		<p>{{ t('Text') }}</p>
-		<button type="button" class="startup__button" @click="reload">{{ t('Reload') }}</button>
+		<BaseButton variant="primary" @click="reload">{{ t('Reload') }}</BaseButton>
 	</main>
 </template>
 
@@ -39,16 +40,5 @@
 
 	.startup__title {
 		font: var(--Font-H1);
-	}
-
-	.startup__button {
-		min-height: 44px;
-		padding: 0 18px;
-		border: 0;
-		border-radius: var(--Radius);
-		font: var(--Font-TextBold);
-		color: var(--Color-Surface);
-		background: var(--Color-Accent);
-		cursor: pointer;
 	}
 </style>
