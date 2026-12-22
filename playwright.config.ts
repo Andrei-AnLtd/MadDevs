@@ -9,6 +9,8 @@ export default defineConfig({
 	testDir: './tests/e2e',
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
+	// A CI machine is slow and shared. A test that passes only the second time is reported as flaky
+	retries: process.env.CI ? 1 : 0,
 	reporter: 'list',
 	use: {
 		baseURL: `http://localhost:${PORT}`,
