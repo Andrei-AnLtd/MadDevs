@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { TBooking } from './booking'
 import { validateBooking } from './bookingRules'

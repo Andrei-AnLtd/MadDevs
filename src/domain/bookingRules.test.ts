@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { TBooking, TBookingInput } from './booking'
 import { getBookingStatus, hasOverlap, validateBooking, type TValidationContext } from './bookingRules'

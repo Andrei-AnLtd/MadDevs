@@ -124,6 +124,7 @@ src/
     bookingsService.ts       правила и операции
     storage.ts               localStorage и стартовые данные
   composables/
+    useTranslate.ts
     useOfficeNow.ts
     useSettings.ts
     useBookings.ts
@@ -160,7 +161,7 @@ tests/e2e/
 | ☑ | 2. Правила и время | `Add booking rules and office time` | Тесты правил |
 | ☑ | 3. Слоты и интервалы | `Add time slots and day intervals` | Тесты слотов |
 | ☑ | 4. Mock-сервер | `Add mock booking API` | API отвечает в браузере |
-| ☐ | 5. Сетевой слой и данные | `Add API client and data composables` | Тесты загрузки и ошибок |
+| ☑ | 5. Сетевой слой и данные | `Add API client and data composables` | Тесты загрузки и ошибок |
 | ☐ | 6. Просмотр дня | `Add day schedule` | Брони на выбранную дату |
 | ☐ | 7. Создание брони | `Add booking form with conflict handling` | Новая бронь, обработка `409` |
 | ☐ | 8. Изменение и удаление | `Add booking editing and deletion` | Полный набор операций |
@@ -210,7 +211,8 @@ tests/e2e/
 - `bookingsApi.ts`, `settingsApi.ts`.
 - **`useOfficeNow`**: `useNow` с обновлением раз в секунду через `useIntervalFn`. Одна копия на приложение через `createSharedComposable`.
 - **`useSettings`**: загрузка и сохранение настроек, общие для приложения.
-- **`useBookings(date)`**: `items`, `loading`, `error`, `refresh`, `create`, `update`, `remove`. При смене даты прошлый запрос отменяется, чтобы поздний ответ не перезаписал новый список.
+- **`useBookingActions`**: `create`, `update`, `remove`. После изменения, а также после `409`, `404` и `BOOKING_LOCKED` все открытые списки обновляются.
+- **`useBookings(date)`**: `items`, `loading`, `error`, `refresh`. При смене даты прошлый запрос отменяется, чтобы поздний ответ не перезаписал новый список.
 
 **Готово, когда:** тестами покрыты виды ошибок и быстрая смена даты.
 
