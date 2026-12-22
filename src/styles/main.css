@@ -63,10 +63,6 @@ html {
 	scrollbar-gutter: stable;
 }
 
-html:has(dialog[open]) {
-	overflow: hidden;
-}
-
 /* Shared look of inputs and selects */
 .control {
 	width: 100%;

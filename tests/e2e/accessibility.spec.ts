@@ -132,9 +132,45 @@ test('a dialog cannot be closed while it is saving', async ({ page }) => {
 	await page.keyboard.press('Escape')
 	await page.keyboard.press('Escape')
 	await page.keyboard.press('Escape')
+	await page.mouse.click(4, 4)
 
 	await expect(dialog.getByRole('alert')).toContainText('Ошибка на сервере')
 	await page.keyboard.press('Escape')
 	await expect(dialog).toBeHidden()
 	await expect(page.getByRole('heading', { level: 2 })).toHaveText('среда, 23 декабря')
+})
+
+test('a click outside closes a dialog', async ({ page }) => {
+	await openApp(page, { bookings: [MEETING] })
+	const dialog = page.getByRole('dialog')
+	const settings = page.getByRole('button', { name: 'Настройки' })
+	const buttons = [settings, page.getByRole('button', { name: /Забронировать/ }).first(), page.getByRole('button', { name: /Удалить бронь/ })]
+
+	for (const button of buttons) {
+		await button.click()
+		// The very edge of the dialog is still inside
+		await dialog.click({ position: { x: 20, y: 4 } })
+		await expect(dialog).toBeVisible()
+		await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
+
+		await page.mouse.click(4, 4)
+		await expect(dialog).toBeHidden()
+		await expect(button).toBeFocused()
+		await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden')
+	}
+})
+
+test('selecting text with a mouse past the edge does not close a dialog', async ({ page }) => {
+	await openApp(page, { bookings: [] })
+	await page.getByRole('button', { name: /Забронировать/ }).click()
+	const dialog = page.getByRole('dialog')
+	const title = dialog.getByLabel('Название')
+	await title.fill('Ретро')
+
+	await title.hover()
+	await page.mouse.down()
+	await page.mouse.move(4, 4)
+	await page.mouse.up()
+	await expect(dialog).toBeVisible()
+	await expect(title).toHaveValue('Ретро')
 })
