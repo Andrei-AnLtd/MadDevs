@@ -127,13 +127,26 @@ test('a dialog cannot be closed while it is saving', async ({ page }) => {
 	await page.getByRole('button', { name: /Забронировать/ }).click()
 	const dialog = page.getByRole('dialog')
 	await failNext(page, 'save-error')
+	// The answer waits for the test, so a slow computer cannot change the order
+	await page.evaluate(() => {
+		const { fetch } = window
+		const answer = new Promise(resolve => window.addEventListener('test:answer', resolve, { once: true }))
+		window.fetch = async (...args) => {
+			const response = await fetch(...args)
+			await answer
+
+			return response
+		}
+	})
 	await dialog.getByRole('button', { name: 'Забронировать' }).click()
 	// The browser ignores `preventDefault` of the second Esc in a row
 	await page.keyboard.press('Escape')
 	await page.keyboard.press('Escape')
 	await page.keyboard.press('Escape')
 	await page.mouse.click(4, 4)
+	await expect(dialog).toBeVisible()
 
+	await page.evaluate(() => window.dispatchEvent(new Event('test:answer')))
 	await expect(dialog.getByRole('alert')).toContainText('Ошибка на сервере')
 	await page.keyboard.press('Escape')
 	await expect(dialog).toBeHidden()
@@ -153,6 +166,8 @@ test('a click outside closes a dialog', async ({ page }) => {
 		await expect(dialog).toBeVisible()
 		await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
 
+		// VueUse skips a click that comes before the timers of the previous one; a person is never that fast
+		await page.evaluate(() => new Promise(resolve => setTimeout(resolve)))
 		await page.mouse.click(4, 4)
 		await expect(dialog).toBeHidden()
 		await expect(button).toBeFocused()

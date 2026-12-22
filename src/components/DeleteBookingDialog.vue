@@ -13,7 +13,7 @@
 	const translate = {
 		ru: {
 			Title: 'Удалить бронь?',
-			Text: '{date}, {time}. Отменить удаление нельзя.'
+			Text: '{date}, {start}–{end}. Отменить удаление нельзя.'
 		}
 	}
 
@@ -30,7 +30,7 @@
 
 	// USE
 	const { t } = useTranslate(translate)
-	const { formatDate, formatError, formatRange } = useFormat()
+	const { formatDate, formatError } = useFormat()
 	const { remove } = useBookingActions()
 
 
@@ -61,7 +61,6 @@
 
 
 	// COMPUTED
-	const range = computed(() => formatRange(props.booking))
 	/** The booking is already deleted or has started: trying again makes no sense */
 	const isFinal = computed(() => ['NOT_FOUND', 'BOOKING_LOCKED'].includes(error.value?.code ?? ''))
 </script>
@@ -71,7 +70,7 @@
 		<div class="delete">
 			<div>
 				<p class="delete__name">{{ props.booking.title || t('Untitled') }}</p>
-				<p>{{ t('Text', { date: formatDate(range.date), time: range.time }) }}</p>
+				<p>{{ t('Text', { date: formatDate(props.booking.date), start: props.booking.start, end: props.booking.end }) }}</p>
 			</div>
 
 			<BaseAlert v-if="error">{{ formatError(error.code) }}</BaseAlert>

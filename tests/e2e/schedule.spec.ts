@@ -6,10 +6,10 @@ test('shows demo bookings around a fixed office time', async ({ page }) => {
 	await openApp(page)
 
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Бронирование переговорной')
-	await expect(page.getByText('Сейчас 10:07')).toBeVisible()
+	await expect(page.getByText('В офисе 10:07, Бишкек')).toBeVisible()
 	await expect(page.getByRole('heading', { level: 2 })).toHaveText('вторник, 22 декабря')
 
-	// The office has the same time, so there is nothing to explain
+	// The user has the same time, so there is nothing to explain
 	await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveCount(0)
 
 	// The demo dates come from the mock server, so it lives by the same fixed clock

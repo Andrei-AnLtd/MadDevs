@@ -20,11 +20,11 @@
 			Empty: 'На этот день броней нет',
 			Free: 'Свободно',
 			Book: 'Забронировать',
-			BookRange: 'Забронировать, свободно {time}',
+			BookRange: 'Забронировать, свободно {start}–{end}',
 			Past: 'Прошло',
 			Edit: 'Изменить',
-			EditBooking: 'Изменить бронь {time}, {title}',
-			DeleteBooking: 'Удалить бронь {time}, {title}'
+			EditBooking: 'Изменить бронь {start}–{end}, {title}',
+			DeleteBooking: 'Удалить бронь {start}–{end}, {title}'
 		}
 	}
 
@@ -44,7 +44,7 @@
 
 	// USE
 	const { t } = useTranslate(translate)
-	const { formatError, formatOfficeTime, formatRange } = useFormat()
+	const { formatError, formatLocalTime } = useFormat()
 	const { settings } = useSettings()
 	const now = useOfficeNow()
 	const { items, loading, error, refresh } = useBookings(toRef(props, 'date'))
@@ -56,16 +56,7 @@
 
 
 	// METHODS
-	const getNames = (booking: TBooking) => ({
-		time: getTimeName(booking),
-		title: booking.title || t('Untitled')
-	})
-
-	const getTimeName = ({ start, end }: TTimeRange): string => {
-		const { day, time } = formatRange({ date: props.date, start, end })
-
-		return day ? `${day}, ${time}` : time
-	}
+	const getNames = ({ start, end, title }: TBooking) => ({ start, end, title: title || t('Untitled') })
 
 	const getDuration = (interval: TDayInterval) => toMinutes(interval.end) - toMinutes(interval.start)
 
@@ -76,10 +67,6 @@
 		bookings: items.value ?? [],
 		step: settings.value.slotStep,
 		now: now.value
-	}).map(interval => {
-		const range = { date: props.date, start: interval.start, end: interval.end }
-
-		return { ...interval, local: formatRange(range), officeTime: formatOfficeTime(range) }
 	}))
 
 
@@ -115,8 +102,9 @@
 					:style="{ '--duration': getDuration(interval) }"
 				>
 					<p class="schedule__time">
-						<BaseTooltip :text="interval.officeTime">{{ interval.local.time }}</BaseTooltip>
-						<span v-if="interval.local.day" class="schedule__day">{{ interval.local.day }}</span>
+						<BaseTooltip :text="formatLocalTime({ date: props.date, start: interval.start, end: interval.end })">
+							{{ interval.start }}–{{ interval.end }}
+						</BaseTooltip>
 					</p>
 
 					<BookingCard v-if="interval.type === 'booking'" :booking="interval.booking" :status="interval.status">
@@ -135,7 +123,7 @@
 						<p>{{ interval.type === 'free' ? t('Free') : t('Past') }}</p>
 						<BaseButton
 							v-if="interval.type === 'free' && interval.suggestion"
-							:aria-label="t('BookRange', { time: getTimeName(interval) })"
+							:aria-label="t('BookRange', { start: interval.start, end: interval.end })"
 							@click="emit('book', interval.suggestion)"
 						>{{ t('Book') }}</BaseButton>
 					</div>
@@ -180,22 +168,12 @@
 	}
 
 	.schedule__time {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 10px;
 		font: var(--Font-TextBold);
 		font-variant-numeric: tabular-nums;
 
 		@media (width >= 768px) {
-			flex-direction: column;
 			padding-top: 8px;
 		}
-	}
-
-	.schedule__day {
-		font: var(--Font-Small);
-		color: var(--Color-Muted);
 	}
 
 	.schedule__actions {

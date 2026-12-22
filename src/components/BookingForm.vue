@@ -10,7 +10,6 @@
 	import { useTranslate } from '@/composables/useTranslate'
 	import { MAX_TITLE_LENGTH, type TBooking, type TBookingField, type TBookingInput } from '@/domain/booking'
 	import type { TTimeOption } from '@/domain/slots'
-	import { isDate } from '@/domain/time'
 
 
 	const translate = {
@@ -46,7 +45,7 @@
 
 	// USE
 	const { t } = useTranslate(translate)
-	const { formatError, formatTime } = useFormat()
+	const { formatError } = useFormat()
 	const now = useOfficeNow()
 	const {
 		fields,
@@ -69,17 +68,11 @@
 
 
 	// METHODS
-	/** The user reads and picks their own time, while the form keeps office time */
-	const toOptions = (options: TTimeOption[]): TOption[] => options.map(({ time, reason }) => {
-		// An empty date is not a reason to hide the time
-		const label = formatTime(isDate(fields.date) ? fields.date : now.value.date, time)
-
-		return {
-			value: time,
-			label: reason ? `${label} — ${t(reason)}` : label,
-			disabled: !!reason
-		}
-	})
+	const toOptions = (options: TTimeOption[]): TOption[] => options.map(({ time, reason }) => ({
+		value: time,
+		label: reason ? `${time} — ${t(reason)}` : time,
+		disabled: !!reason
+	}))
 
 	const getError = (field: TBookingField): string | undefined => {
 		const code = errors.value[field] ?? (serverError.value?.field === field ? serverError.value.code : undefined)
