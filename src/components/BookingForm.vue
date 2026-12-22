@@ -21,6 +21,7 @@
 			DateLocked: 'Перенос на другую дату отключён в настройках',
 			past: 'прошло',
 			busy: 'занято',
+			ListFailed: 'Не удалось узнать, какое время занято. Сервер проверит это при сохранении.',
 			StartsNow: 'Бронь начнётся сразу. Изменить или отменить её будет нельзя.',
 			Conflict: 'Это время только что заняли. Расписание обновлено, ваши данные сохранены: выберите другое время.'
 		}
@@ -50,6 +51,7 @@
 		fields,
 		loading,
 		serverError,
+		listError,
 		errors,
 		blocker,
 		isDateLocked,
@@ -139,6 +141,7 @@
 			<input v-bind="field" v-model="fields.title" type="text" class="control" :maxlength="MAX_TITLE_LENGTH" autocomplete="off" />
 		</BaseField>
 
+		<BaseAlert v-if="listError" variant="warning">{{ t('ListFailed') }}</BaseAlert>
 		<BaseAlert v-if="startsNow" variant="warning">{{ t('StartsNow') }}</BaseAlert>
 		<BaseAlert v-if="formError">{{ formError }}</BaseAlert>
 

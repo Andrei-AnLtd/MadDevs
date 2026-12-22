@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS } from '@/domain/settings'
 import { server } from '@/mocks/node'
 import { STORAGE_KEY, type TDatabase } from '@/mocks/storage'
 import { useBookingForm } from './useBookingForm'
+import { useSettings } from './useSettings'
 
 
 // CONST
@@ -91,6 +92,34 @@ describe('submit', () => {
 		expect(form.serverError.value).toMatchObject(expected)
 		expect(form.fields).toEqual(input)
 		expect(form.loading.value).toBe(false)
+		expect(await form.submit()).toMatchObject(input)
+	})
+})
+
+
+describe('stale data', () => {
+	it('gets new settings when the server refuses what the form allows', async () => {
+		const form = setup({ ...input, start: '10:15', end: '11:15' })
+		localStorage.setItem(STORAGE_KEY, JSON.stringify({
+			bookings: [],
+			settings: { ...DEFAULT_SETTINGS, slotStep: 60 },
+			nextFailure: null
+		}))
+
+		expect(await form.submit()).toBeNull()
+		await vi.waitFor(() => expect(form.errors.value).toMatchObject({ start: 'NOT_ALIGNED' }))
+		expect(form.startOptions.value.map(option => option.time)).not.toContain('10:30')
+
+		// The settings are shared by the whole app
+		setDatabase()
+		await useSettings().load()
+	})
+
+	it('reports that taken time is unknown and still saves', async () => {
+		setDatabase([], 'load-error')
+		const form = setup()
+
+		await vi.waitFor(() => expect(form.listError.value?.code).toBe('SERVER_ERROR'))
 		expect(await form.submit()).toMatchObject(input)
 	})
 })

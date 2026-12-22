@@ -22,10 +22,10 @@ export const useBookingForm = (initial: TBookingInput, original?: TBooking) => {
 
 
 	// USE
-	const { settings } = useSettings()
+	const { settings, load: loadSettings } = useSettings()
 	const now = useOfficeNow()
 	// The form date may differ from the date on the page, so the form needs its own list
-	const { items } = useBookings(toRef(fields, 'date'))
+	const { items, error: listError } = useBookings(toRef(fields, 'date'))
 	const actions = useBookingActions()
 
 
@@ -52,6 +52,8 @@ export const useBookingForm = (initial: TBookingInput, original?: TBooking) => {
 		} catch (cause) {
 			serverError.value = toApiError(cause)
 			if (serverError.value.code === 'NOT_FOUND') isDeleted.value = true
+			// The form has just checked the same rules, so its settings must be out of date
+			if (serverError.value.status === 422) loadSettings()
 			return null
 		} finally {
 			loading.value = false
@@ -112,6 +114,7 @@ export const useBookingForm = (initial: TBookingInput, original?: TBooking) => {
 		fields,
 		loading,
 		serverError,
+		listError,
 		errors,
 		blocker,
 		isDateLocked,
