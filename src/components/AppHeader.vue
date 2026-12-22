@@ -32,7 +32,7 @@
 			<h1 class="header__title">{{ t('AppTitle') }}</h1>
 			<p class="header__time">
 				{{ t('OfficeTime', { time, zone: formatTimeZone(settings.timeZone) }) }}
-				<span v-if="localTime" class="header__local">· {{ localTime }}</span>
+				<span v-if="localTime" class="header__local">{{ localTime }}</span>
 			</p>
 		</div>
 		<slot />
@@ -52,12 +52,14 @@
 	}
 
 	.header__time {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 12px;
 		margin-top: 4px;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.header__local {
-		display: inline-block;
 		color: var(--Color-Muted);
 	}
 </style>
