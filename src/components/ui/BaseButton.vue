@@ -1,4 +1,7 @@
 <script setup lang="ts">
+	import { computed } from 'vue'
+
+
 	const props = withDefaults(defineProps<{
 		variant?: 'primary' | 'secondary' | 'danger' | 'icon'
 		type?: 'button' | 'submit'
@@ -8,6 +11,21 @@
 		variant: 'secondary',
 		type: 'button'
 	})
+
+
+	// METHODS
+	const onClick = (event: MouseEvent) => {
+		if (!isDisabled.value) return
+
+		// Neither the parent nor the form must know about this click
+		event.preventDefault()
+		event.stopImmediatePropagation()
+	}
+
+
+	// COMPUTED
+	/** Goes to aria-disabled: the native attribute takes the focus away, and a keyboard user starts from the top */
+	const isDisabled = computed(() => props.disabled || props.loading)
 </script>
 
 <template>
@@ -15,8 +33,9 @@
 		:type="props.type"
 		class="button"
 		:class="[`-${props.variant}`, { '-loading': props.loading }]"
-		:disabled="props.disabled || props.loading"
+		:aria-disabled="isDisabled || undefined"
 		:aria-busy="props.loading || undefined"
+		@click="onClick"
 	>
 		<slot />
 	</button>
@@ -38,11 +57,11 @@
 		cursor: pointer;
 		transition: background 0.15s, border-color 0.15s;
 
-		&:hover {
+		&:hover:not([aria-disabled]) {
 			background: var(--Color-Page);
 		}
 
-		&:disabled {
+		&[aria-disabled] {
 			opacity: 0.55;
 			cursor: not-allowed;
 		}
@@ -52,7 +71,7 @@
 			color: var(--Color-Surface);
 			background: var(--Color-Accent);
 
-			&:hover:not(:disabled) {
+			&:hover:not([aria-disabled]) {
 				border-color: var(--Color-AccentDark);
 				background: var(--Color-AccentDark);
 			}
@@ -63,7 +82,7 @@
 			color: var(--Color-Surface);
 			background: var(--Color-Danger);
 
-			&:hover:not(:disabled) {
+			&:hover:not([aria-disabled]) {
 				border-color: var(--Color-DangerDark);
 				background: var(--Color-DangerDark);
 			}

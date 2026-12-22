@@ -17,7 +17,9 @@ export default defineConfig({
 		trace: 'retain-on-failure'
 	},
 	projects: [
-		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } }
+		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+		// The narrowest supported screen: every scenario must be possible there too
+		{ name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } } }
 	],
 	webServer: {
 		command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,

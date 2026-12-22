@@ -58,6 +58,11 @@ select {
 	outline-offset: 2px;
 }
 
+html {
+	/* The page must not jump when an open dialog hides its scrollbar */
+	scrollbar-gutter: stable;
+}
+
 html:has(dialog[open]) {
 	overflow: hidden;
 }

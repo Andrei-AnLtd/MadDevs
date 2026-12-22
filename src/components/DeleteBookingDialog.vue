@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { computed, ref, shallowRef } from 'vue'
+	import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 	import { toApiError, type ApiError } from '@/api/httpClient'
 	import BaseAlert from '@/components/ui/BaseAlert.vue'
 	import BaseButton from '@/components/ui/BaseButton.vue'
@@ -37,6 +37,7 @@
 	// DATA
 	const loading = ref(false)
 	const error = shallowRef<ApiError | null>(null)
+	const refClose = useTemplateRef('refClose')
 
 
 	// METHODS
@@ -52,6 +53,10 @@
 		} finally {
 			loading.value = false
 		}
+
+		// The focused button has just gone away
+		await nextTick()
+		if (isFinal.value) refClose.value?.$el.focus()
 	}
 
 
@@ -71,7 +76,7 @@
 			<BaseAlert v-if="error">{{ formatError(error.code) }}</BaseAlert>
 
 			<div class="delete__buttons">
-				<BaseButton :disabled="loading" @click="emit('close')">{{ isFinal ? t('Close') : t('Cancel') }}</BaseButton>
+				<BaseButton ref="refClose" :disabled="loading" @click="emit('close')">{{ isFinal ? t('Close') : t('Cancel') }}</BaseButton>
 				<BaseButton v-if="!isFinal" variant="danger" :loading="loading" @click="confirm">{{ t('Delete') }}</BaseButton>
 			</div>
 		</div>

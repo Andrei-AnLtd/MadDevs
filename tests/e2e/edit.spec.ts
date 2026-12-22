@@ -68,8 +68,8 @@ test('explains that the booking is already deleted', async ({ page }) => {
 	await expect(dialog.getByLabel('Название')).toHaveValue('Новое название')
 	await expect(dialog.getByRole('button', { name: 'Сохранить' })).toBeDisabled()
 
-	await dialog.getByRole('button', { name: 'Отмена' }).click()
+	// The list behind the dialog is refreshed, so the button that opened the dialog is gone
 	await expect(page.getByText('На этот день броней нет')).toBeVisible()
-	// The button that opened the dialog is gone
+	await dialog.getByRole('button', { name: 'Отмена' }).click()
 	await expect(page.getByRole('main')).toBeFocused()
 })

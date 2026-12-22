@@ -79,6 +79,7 @@ test('warns that a booking for the current slot starts at once', async ({ page }
 	await dialog.getByLabel('Начало').selectOption('10:00')
 	await dialog.getByRole('button', { name: 'Забронировать' }).click()
 	await expect(getItems(page).filter({ hasText: 'Без названия' })).toContainText('Идёт')
+	await expect(page.getByRole('button', { name: /(Изменить|Удалить) бронь/ })).toHaveCount(0)
 })
 
 test('opens the date of the new booking', async ({ page }) => {

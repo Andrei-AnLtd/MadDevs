@@ -1,4 +1,5 @@
-import type { Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page } from '@playwright/test'
 import type { TFailure } from '../../src/api/mockApi'
 import type { TBooking } from '../../src/domain/booking'
 import type { TDatabase } from '../../src/mocks/storage'
@@ -40,3 +41,24 @@ export const getItems = (page: Page) => page.getByRole('region', { name: 'Рас
 export const failNext = (page: Page, type: TFailure) => page.evaluate(async body => {
 	await fetch('/api/__mock/next-failure', { method: 'POST', body })
 }, JSON.stringify({ type }))
+
+/** What can be checked on any screen: axe rules, no sideways scrolling, targets that are easy to hit with a finger */
+export const expectAccessible = async (page: Page) => {
+	const { violations } = await new AxeBuilder({ page }).analyze()
+	expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(node => node.html).join(', ')}`)).toEqual([])
+
+	const { overflow, smallTargets } = await page.evaluate(() => {
+		const controls = [...document.querySelectorAll('button, select, input:not([type=checkbox]), label:has([type=checkbox])')]
+
+		return {
+			overflow: [document.documentElement, ...document.querySelectorAll('dialog')]
+				.map(element => element.scrollWidth - element.clientWidth),
+			smallTargets: controls
+				.filter(control => control.getBoundingClientRect().height < 44)
+				.map(control => control.outerHTML)
+		}
+	})
+	// Negative when the space for a scrollbar is reserved
+	expect(Math.max(...overflow)).toBeLessThanOrEqual(0)
+	expect(smallTargets).toEqual([])
+}
