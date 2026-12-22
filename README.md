@@ -33,8 +33,8 @@ npm run dev
 ## CI/CD
 
 - На каждый push в `main` и каждый pull request GitHub Actions проверяет типы, unit-тесты и E2E (компьютер и ширина 360px). Настройка: [ci.yml](.github/workflows/ci.yml).
-- Vercel собирает каждый push. Версия из `main` попадает на основной адрес, только когда все проверки прошли.
-- Для pull request Vercel создаёт отдельную тестовую версию.
+- После push в `main`, если все проверки прошли, GitHub Actions выкладывает сайт в Vercel. Если хотя бы одна не прошла, на сайте остаётся прежняя версия.
+- Для деплоя нужны секрет `VERCEL_TOKEN` и переменные `VERCEL_ORG_ID` и `VERCEL_PROJECT_ID` в настройках репозитория. Автоматические сборки самого Vercel выключены в [vercel.json](vercel.json).
 
 ## Что сделано
 
