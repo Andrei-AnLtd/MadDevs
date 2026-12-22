@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw/http'
 import { effectScope, type EffectScope } from 'vue'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { TFailure } from '@/api/mockApi'
 import type { TBooking, TBookingInput } from '@/domain/booking'
 import { DEFAULT_SETTINGS } from '@/domain/settings'
 import { server } from '@/mocks/node'
-import { STORAGE_KEY, type TDatabase, type TFailure } from '@/mocks/storage'
+import { STORAGE_KEY, type TDatabase } from '@/mocks/storage'
 import { useBookingForm } from './useBookingForm'
 
 

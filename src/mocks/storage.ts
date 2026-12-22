@@ -1,12 +1,10 @@
+import type { TFailure } from '@/api/mockApi'
 import type { TBooking } from '@/domain/booking'
 import { DEFAULT_SETTINGS, isSettings, type TSettings } from '@/domain/settings'
 import { addDays, isDate, isTime } from '@/domain/time'
 
 
 // TYPES
-/** One-time failure for checking the UI by hand */
-export type TFailure = 'conflict' | 'save-error' | 'load-error'
-
 export interface TDatabase {
 	bookings: TBooking[]
 	settings: TSettings

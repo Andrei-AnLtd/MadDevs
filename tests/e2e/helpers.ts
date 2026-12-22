@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
+import type { TFailure } from '../../src/api/mockApi'
 import type { TBooking } from '../../src/domain/booking'
-import type { TDatabase, TFailure } from '../../src/mocks/storage'
+import type { TDatabase } from '../../src/mocks/storage'
 
 
 // CONST

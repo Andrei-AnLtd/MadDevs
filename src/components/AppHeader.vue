@@ -57,6 +57,7 @@
 	}
 
 	.header__local {
+		display: inline-block;
 		color: var(--Color-Muted);
 	}
 </style>

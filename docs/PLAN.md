@@ -118,6 +118,7 @@ src/
     httpClient.ts            fetch, разбор ответа, ApiError
     bookingsApi.ts
     settingsApi.ts
+    mockApi.ts               разовые сбои, только для mock-сервера
   mocks/
     browser.ts  node.ts      запуск для браузера и для тестов
     handlers.ts              HTTP: разбор запроса и коды ответа
@@ -129,6 +130,7 @@ src/
     useSettings.ts
     useBookings.ts
     useBookingForm.ts
+    useFormat.ts             даты, местное время, тексты ошибок
   components/
     AppHeader.vue
     DateNavigator.vue
@@ -138,6 +140,9 @@ src/
     BookingForm.vue
     DeleteBookingDialog.vue
     SettingsDialog.vue
+    FailureSimulator.vue     блок «Для проверки»
+    BookingPage.vue          экран целиком
+    StartupError.vue
     ui/                      BaseButton, BaseDialog, BaseField, BaseSelect, BaseAlert
   locales/ru.json
   styles/main.css
@@ -165,7 +170,7 @@ tests/e2e/
 | ☑ | 6. Просмотр дня | `Add day schedule` | Брони на выбранную дату |
 | ☑ | 7. Создание брони | `Add booking form with conflict handling` | Новая бронь, обработка `409` |
 | ☑ | 8. Изменение и удаление | `Add booking editing and deletion` | Полный набор операций |
-| ☐ | 9. Настройки офиса | `Add office settings` | Шаг, таймзона, перенос даты, проверка сбоев |
+| ☑ | 9. Настройки офиса | `Add office settings` | Шаг, таймзона, перенос даты, проверка сбоев |
 | ☐ | 10. Адаптивность и доступность | `Improve mobile layout and accessibility` | Работа с телефона и клавиатуры |
 | ☐ | 11. E2E | `Cover main scenarios with E2E tests` | Полный прогон сценариев |
 | ☐ | 12. Сдача | `Complete documentation` | README, переписка, демо |

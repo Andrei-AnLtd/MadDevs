@@ -1,10 +1,11 @@
+import type { TFailure } from '@/api/mockApi'
 import { MAX_TITLE_LENGTH, type TBooking, type TBookingField, type TBookingInput } from '@/domain/booking'
 import { getBookingStatus, hasOverlap, validateBooking } from '@/domain/bookingRules'
 import type { TServerErrorCode } from '@/domain/errors'
 import { getZonedTime } from '@/domain/officeTime'
 import { DEFAULT_SETTINGS, isSettings, type TSettings } from '@/domain/settings'
 import { isDate } from '@/domain/time'
-import { createDemoData, FAILURES, loadDatabase, saveDatabase, type TDatabase, type TFailure } from './storage'
+import { createDemoData, FAILURES, loadDatabase, saveDatabase, type TDatabase } from './storage'
 
 
 export class ServiceError extends Error {
