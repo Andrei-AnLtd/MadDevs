@@ -2,6 +2,8 @@
 	"AppTitle": "Бронирование переговорной",
 	"Loading": "Загрузка…",
 	"Retry": "Повторить",
+	"Cancel": "Отмена",
+	"Date": "Дата",
 	"LocalTime": "у вас {time}",
 	"Untitled": "Без названия",
 	"TimeZones": {

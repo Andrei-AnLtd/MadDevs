@@ -11,7 +11,6 @@
 		ru: {
 			PreviousDay: 'Предыдущий день',
 			NextDay: 'Следующий день',
-			Date: 'Дата',
 			Today: 'Сегодня'
 		}
 	}
@@ -62,7 +61,7 @@
 			</BaseButton>
 			<input
 				type="date"
-				class="dates__input"
+				class="control dates__input"
 				required
 				:value="props.modelValue"
 				:aria-label="t('Date')"
@@ -106,10 +105,5 @@
 	.dates__input {
 		flex: 1;
 		min-width: 130px;
-		min-height: 44px;
-		padding: 0 12px;
-		border: 1px solid var(--Color-Control);
-		border-radius: var(--Radius);
-		background: var(--Color-Surface);
 	}
 </style>

@@ -8,7 +8,7 @@
 	import { useOfficeNow } from '@/composables/useOfficeNow'
 	import { useSettings } from '@/composables/useSettings'
 	import { useTranslate } from '@/composables/useTranslate'
-	import { buildDayIntervals, type TDayInterval } from '@/domain/slots'
+	import { buildDayIntervals, type TDayInterval, type TTimeRange } from '@/domain/slots'
 	import { toMinutes } from '@/domain/time'
 
 
@@ -17,9 +17,16 @@
 			Schedule: 'Расписание',
 			Empty: 'На этот день броней нет',
 			Free: 'Свободно',
+			Book: 'Забронировать',
+			BookRange: 'Забронировать, свободно {start}–{end}',
 			Past: 'Прошло'
 		}
 	}
+
+
+	const emit = defineEmits<{
+		book: [range: TTimeRange]
+	}>()
 
 
 	const props = defineProps<{
@@ -75,6 +82,11 @@
 					<BookingCard v-if="interval.type === 'booking'" :booking="interval.booking" :status="interval.status" />
 					<div v-else class="schedule__gap" :class="`-${interval.type}`">
 						<p>{{ interval.type === 'free' ? t('Free') : t('Past') }}</p>
+						<BaseButton
+							v-if="interval.type === 'free' && interval.suggestion"
+							:aria-label="t('BookRange', { start: interval.start, end: interval.end })"
+							@click="emit('book', interval.suggestion)"
+						>{{ t('Book') }}</BaseButton>
 					</div>
 				</li>
 			</ol>

@@ -163,7 +163,7 @@ tests/e2e/
 | ☑ | 4. Mock-сервер | `Add mock booking API` | API отвечает в браузере |
 | ☑ | 5. Сетевой слой и данные | `Add API client and data composables` | Тесты загрузки и ошибок |
 | ☑ | 6. Просмотр дня | `Add day schedule` | Брони на выбранную дату |
-| ☐ | 7. Создание брони | `Add booking form with conflict handling` | Новая бронь, обработка `409` |
+| ☑ | 7. Создание брони | `Add booking form with conflict handling` | Новая бронь, обработка `409` |
 | ☐ | 8. Изменение и удаление | `Add booking editing and deletion` | Полный набор операций |
 | ☐ | 9. Настройки офиса | `Add office settings` | Шаг, таймзона, перенос даты, проверка сбоев |
 | ☐ | 10. Адаптивность и доступность | `Improve mobile layout and accessibility` | Работа с телефона и клавиатуры |

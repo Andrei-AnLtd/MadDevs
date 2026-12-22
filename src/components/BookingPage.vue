@@ -1,9 +1,11 @@
 <script setup lang="ts">
-	import { ref, watch } from 'vue'
+	import { ref, shallowRef, watch } from 'vue'
 	import AppHeader from '@/components/AppHeader.vue'
+	import BookingDialog from '@/components/BookingDialog.vue'
 	import DateNavigator from '@/components/DateNavigator.vue'
 	import DaySchedule from '@/components/DaySchedule.vue'
 	import { useOfficeNow } from '@/composables/useOfficeNow'
+	import type { TBooking, TBookingInput } from '@/domain/booking'
 
 
 	// USE
@@ -12,6 +14,15 @@
 
 	// DATA
 	const date = ref(now.value.date)
+	/** Initial values of the open form */
+	const draft = shallowRef<TBookingInput | null>(null)
+
+
+	// METHODS
+	const onSaved = (booking: TBooking) => {
+		draft.value = null
+		date.value = booking.date
+	}
 
 
 	// WATCHES
@@ -25,8 +36,10 @@
 	<AppHeader />
 	<main class="page">
 		<DateNavigator v-model="date" />
-		<DaySchedule :date="date" />
+		<DaySchedule :date="date" @book="draft = { date, ...$event }" />
 	</main>
+
+	<BookingDialog v-if="draft" :initial="draft" @saved="onSaved" @close="draft = null" />
 </template>
 
 <style scoped>
