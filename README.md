@@ -30,6 +30,12 @@ npm run dev
 | `npm test` | Unit-тесты |
 | `npm run test:e2e` | E2E-тесты на сборке. Перед первым запуском: `npx playwright install chromium` |
 
+## CI/CD
+
+- На каждый push в `main` и каждый pull request GitHub Actions проверяет типы, unit-тесты и E2E (компьютер и ширина 360px). Настройка: [ci.yml](.github/workflows/ci.yml).
+- Vercel собирает каждый push. Версия из `main` попадает на основной адрес, только когда все проверки прошли.
+- Для pull request Vercel создаёт отдельную тестовую версию.
+
 ## Что сделано
 
 _Заполнить._
