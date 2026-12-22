@@ -4,17 +4,21 @@ import { useBookingActions, useBookings } from '@/composables/useBookings'
 import { useOfficeNow } from '@/composables/useOfficeNow'
 import { useSettings } from '@/composables/useSettings'
 import type { TBooking, TBookingField, TBookingInput, TRuleCode } from '@/domain/booking'
-import { validateBooking } from '@/domain/bookingRules'
+import { getBookingStatus, validateBooking } from '@/domain/bookingRules'
 import { getEndOptions, getStartOptions, isCurrentSlot, pickEnd, type TSlotContext, type TTimeOption } from '@/domain/slots'
 import { isDate, toMinutes } from '@/domain/time'
 
 
-/** State of the booking form. Entered values are changed only by the user, never by a server answer */
-export const useBookingForm = (initial: TBookingInput) => {
+/**
+ * State of the booking form. Entered values are changed only by the user, never by a server answer.
+ * With `original` the form edits that booking, without it creates a new one.
+ */
+export const useBookingForm = (initial: TBookingInput, original?: TBooking) => {
 	// DATA
 	const fields = reactive({ title: '', ...initial })
 	const loading = ref(false)
 	const serverError = shallowRef<ApiError | null>(null)
+	const isDeleted = ref(false)
 
 
 	// USE
@@ -35,16 +39,19 @@ export const useBookingForm = (initial: TBookingInput) => {
 	}
 
 	const submit = async (): Promise<TBooking | null> => {
-		if (loading.value || violations.value.length) return null
+		if (loading.value || blocker.value || violations.value.length) return null
 
 		const { date, start, end, title } = fields
 		loading.value = true
 		serverError.value = null
 
 		try {
-			return await actions.create({ date, start, end, title })
+			const input = { date, start, end, title }
+
+			return await (original ? actions.update(original.id, input) : actions.create(input))
 		} catch (cause) {
 			serverError.value = toApiError(cause)
+			if (serverError.value.code === 'NOT_FOUND') isDeleted.value = true
 			return null
 		} finally {
 			loading.value = false
@@ -58,12 +65,14 @@ export const useBookingForm = (initial: TBookingInput) => {
 		date: fields.date,
 		bookings: bookings.value,
 		step: settings.value.slotStep,
-		now: now.value
+		now: now.value,
+		excludedId: original?.id
 	}))
 	const violations = computed(() => validateBooking(fields, {
 		bookings: bookings.value,
 		settings: settings.value,
-		now: now.value
+		now: now.value,
+		original
 	}))
 	const errors = computed(() => {
 		const result: Partial<Record<TBookingField, TRuleCode>> = {}
@@ -78,8 +87,17 @@ export const useBookingForm = (initial: TBookingInput) => {
 	const startOptions = computed(() => forDate(getStartOptions(slotContext.value, fields.start)))
 	const endOptions = computed(() => forDate(getEndOptions(slotContext.value, fields.start, fields.end)))
 
+	/** Why the booking cannot be saved whatever the user enters */
+	const blocker = computed(() => {
+		if (isDeleted.value) return 'NOT_FOUND'
+		if (original && getBookingStatus(original, now.value) !== 'upcoming') return 'BOOKING_LOCKED'
+
+		return null
+	})
+	const isDateLocked = computed(() => !!original && !settings.value.allowDateChange)
+
 	const startsNow = computed(() =>
-		!violations.value.length && isCurrentSlot(fields.date, fields.start, now.value)
+		!blocker.value && !violations.value.length && isCurrentSlot(fields.date, fields.start, now.value)
 	)
 
 
@@ -90,5 +108,17 @@ export const useBookingForm = (initial: TBookingInput) => {
 	}, { flush: 'sync' })
 
 
-	return { fields, loading, serverError, errors, startOptions, endOptions, startsNow, setStart, submit }
+	return {
+		fields,
+		loading,
+		serverError,
+		errors,
+		blocker,
+		isDateLocked,
+		startOptions,
+		endOptions,
+		startsNow,
+		setStart,
+		submit
+	}
 }

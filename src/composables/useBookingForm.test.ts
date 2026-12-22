@@ -19,7 +19,7 @@ const setDatabase = (bookings: TBooking[] = [], nextFailure: TFailure | null = n
 	localStorage.setItem(STORAGE_KEY, JSON.stringify({ bookings, settings: DEFAULT_SETTINGS, nextFailure }))
 const getBookings = () => (JSON.parse(localStorage.getItem(STORAGE_KEY)!) as TDatabase).bookings
 
-const setup = (initial = input) => scope.run(() => useBookingForm(initial))!
+const setup = (initial = input, original?: TBooking) => scope.run(() => useBookingForm(initial, original))!
 
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -29,6 +29,7 @@ beforeEach(() => {
 })
 afterEach(() => {
 	scope.stop()
+	vi.useRealTimers()
 	server.resetHandlers()
 })
 afterAll(() => server.close())
@@ -119,5 +120,46 @@ describe('fields', () => {
 
 		expect(form.errors.value).toEqual({ date: 'INVALID_FORMAT' })
 		expect(form.startOptions.value.every(option => !option.reason)).toBe(true)
+	})
+})
+
+
+describe('editing', () => {
+	const original: TBooking = { id: 'a', ...input }
+
+	beforeEach(() => setDatabase([original]))
+
+	it('does not conflict with itself and saves the changes', async () => {
+		const form = setup(original, original)
+		form.setStart('10:30')
+		form.fields.title = ''
+
+		expect(form.errors.value).toEqual({})
+		expect(await form.submit()).toEqual({ id: 'a', date: DATE, start: '10:30', end: '11:30' })
+		expect(getBookings()).toHaveLength(1)
+	})
+
+	it('cannot be saved once the booking is deleted, whatever is changed', async () => {
+		const form = setup(original, original)
+		setDatabase([])
+
+		expect(await form.submit()).toBeNull()
+		expect(form.blocker.value).toBe('NOT_FOUND')
+
+		form.fields.title = 'Another'
+		expect(form.blocker.value).toBe('NOT_FOUND')
+		expect(form.fields.title).toBe('Another')
+	})
+
+	it('is blocked when the booking starts while the form is open', async () => {
+		// 09:59 in Bishkek
+		vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: new Date(`${DATE}T03:59:00Z`) })
+		const form = setup(original, original)
+		vi.advanceTimersByTime(1000)
+		expect(form.blocker.value).toBeNull()
+
+		vi.advanceTimersByTime(60_000)
+		expect(form.blocker.value).toBe('BOOKING_LOCKED')
+		expect(await form.submit()).toBeNull()
 	})
 })

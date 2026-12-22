@@ -18,6 +18,8 @@
 			End: 'Конец',
 			Title: 'Название (необязательно)',
 			Create: 'Забронировать',
+			Save: 'Сохранить',
+			DateLocked: 'Перенос на другую дату отключён в настройках',
 			past: 'прошло',
 			busy: 'занято',
 			StartsNow: 'Бронь начнётся сразу. Изменить или отменить её будет нельзя.',
@@ -35,6 +37,8 @@
 
 	const props = defineProps<{
 		initial: TBookingInput
+		/** The booking to edit; without it the form creates a new one */
+		original?: TBooking
 		loading?: boolean
 	}>()
 
@@ -48,12 +52,14 @@
 		loading,
 		serverError,
 		errors,
+		blocker,
+		isDateLocked,
 		startOptions,
 		endOptions,
 		startsNow,
 		setStart,
 		submit
-	} = useBookingForm(props.initial)
+	} = useBookingForm(props.initial, props.original)
 
 
 	// DATA
@@ -88,6 +94,7 @@
 	// COMPUTED
 	/** Errors of a certain field are shown next to it, the rest go here */
 	const formError = computed(() => {
+		if (blocker.value) return formatError(blocker.value)
 		if (!serverError.value) return ''
 		if (serverError.value.code === 'CONFLICT') return t('Conflict')
 
@@ -102,8 +109,16 @@
 
 <template>
 	<form ref="refForm" class="form" novalidate @submit.prevent="onSubmit">
-		<BaseField v-slot="{ field }" :label="t('Date')" :error="getError('date')">
-			<input v-bind="field" v-model="fields.date" type="date" class="control" required :min="now.date" />
+		<BaseField v-slot="{ field }" :label="t('Date')" :error="getError('date')" :hint="isDateLocked ? t('DateLocked') : ''">
+			<input
+				v-bind="field"
+				v-model="fields.date"
+				type="date"
+				class="control"
+				required
+				:min="now.date"
+				:disabled="isDateLocked"
+			/>
 		</BaseField>
 
 		<div class="form__times">
@@ -130,7 +145,9 @@
 
 		<div class="form__buttons">
 			<BaseButton :disabled="loading" @click="emit('cancel')">{{ t('Cancel') }}</BaseButton>
-			<BaseButton type="submit" variant="primary" :loading="loading">{{ t('Create') }}</BaseButton>
+			<BaseButton type="submit" variant="primary" :loading="loading" :disabled="!!blocker">
+				{{ props.original ? t('Save') : t('Create') }}
+			</BaseButton>
 		</div>
 	</form>
 </template>

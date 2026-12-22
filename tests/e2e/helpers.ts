@@ -6,6 +6,7 @@ import type { TDatabase, TFailure } from '../../src/mocks/storage'
 // CONST
 /** 10:07 in Bishkek, 13:07 in Tokyo, where the test browser lives */
 export const NOW = new Date('2026-12-22T04:07:00Z')
+export const STORAGE_KEY = 'meeting-room-booking'
 export const TODAY = '2026-12-22'
 export const TOMORROW = '2026-12-23'
 
@@ -23,10 +24,10 @@ export const openApp = async (page: Page, { bookings, now = NOW }: { bookings?: 
 			settings: { slotStep: 15, timeZone: 'Asia/Bishkek', allowDateChange: true },
 			nextFailure: null
 		}
-		await page.addInitScript(value => {
+		await page.addInitScript(({ key, value }) => {
 			// Runs on every load, so a reload must not erase what the test has done
-			if (!localStorage.getItem('meeting-room-booking')) localStorage.setItem('meeting-room-booking', value)
-		}, JSON.stringify(database))
+			if (!localStorage.getItem(key)) localStorage.setItem(key, value)
+		}, { key: STORAGE_KEY, value: JSON.stringify(database) })
 	}
 
 	await page.goto('/')

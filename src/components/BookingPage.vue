@@ -4,6 +4,7 @@
 	import BookingDialog from '@/components/BookingDialog.vue'
 	import DateNavigator from '@/components/DateNavigator.vue'
 	import DaySchedule from '@/components/DaySchedule.vue'
+	import DeleteBookingDialog from '@/components/DeleteBookingDialog.vue'
 	import { useOfficeNow } from '@/composables/useOfficeNow'
 	import type { TBooking, TBookingInput } from '@/domain/booking'
 
@@ -14,8 +15,9 @@
 
 	// DATA
 	const date = ref(now.value.date)
-	/** Initial values of the open form */
-	const draft = shallowRef<TBookingInput | null>(null)
+	/** What the open form shows. `original` is set when a booking is being edited */
+	const draft = shallowRef<{ initial: TBookingInput, original?: TBooking } | null>(null)
+	const deleted = shallowRef<TBooking | null>(null)
 
 
 	// METHODS
@@ -34,12 +36,18 @@
 
 <template>
 	<AppHeader />
-	<main class="page">
+	<main class="page" tabindex="-1">
 		<DateNavigator v-model="date" />
-		<DaySchedule :date="date" @book="draft = { date, ...$event }" />
+		<DaySchedule
+			:date="date"
+			@book="draft = { initial: { date, ...$event } }"
+			@edit="draft = { initial: $event, original: $event }"
+			@delete="deleted = $event"
+		/>
 	</main>
 
-	<BookingDialog v-if="draft" :initial="draft" @saved="onSaved" @close="draft = null" />
+	<BookingDialog v-if="draft" v-bind="draft" @saved="onSaved" @close="draft = null" />
+	<DeleteBookingDialog v-if="deleted" :booking="deleted" @close="deleted = null" />
 </template>
 
 <style scoped>
@@ -50,6 +58,7 @@
 		padding: 20px;
 		border-radius: var(--Radius-Large);
 		background: var(--Color-Surface);
+		outline: none;
 
 		@media (width < 768px) {
 			padding: 16px;

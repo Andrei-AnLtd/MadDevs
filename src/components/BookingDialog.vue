@@ -8,7 +8,8 @@
 
 	const translate = {
 		ru: {
-			Create: 'Новая бронь'
+			Create: 'Новая бронь',
+			Edit: 'Изменение брони'
 		}
 	}
 
@@ -21,6 +22,7 @@
 
 	const props = defineProps<{
 		initial: TBookingInput
+		original?: TBooking
 	}>()
 
 
@@ -33,10 +35,11 @@
 </script>
 
 <template>
-	<BaseDialog :title="t('Create')" :loading="loading" @close="emit('close')">
+	<BaseDialog :title="props.original ? t('Edit') : t('Create')" :loading="loading" @close="emit('close')">
 		<BookingForm
 			v-model:loading="loading"
 			:initial="props.initial"
+			:original="props.original"
 			@saved="emit('saved', $event)"
 			@cancel="emit('close')"
 		/>

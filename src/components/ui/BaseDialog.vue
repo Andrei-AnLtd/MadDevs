@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+	import { onBeforeUnmount, onMounted, onUnmounted, useId, useTemplateRef } from 'vue'
 
 
 	const emit = defineEmits<{
@@ -35,6 +35,10 @@
 	onMounted(() => refDialog.value?.showModal())
 	// An explicit close returns the focus to the button that opened the dialog
 	onBeforeUnmount(() => refDialog.value?.close())
+	// That button may be gone by now, then the focus goes to the page content instead of its very beginning
+	onUnmounted(() => {
+		if (document.activeElement === document.body) document.querySelector('main')?.focus()
+	})
 </script>
 
 <template>

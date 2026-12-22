@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { computed, toRef } from 'vue'
+	import { computed, onBeforeUpdate, onUpdated, toRef, useTemplateRef } from 'vue'
 	import BookingCard from '@/components/BookingCard.vue'
 	import BaseAlert from '@/components/ui/BaseAlert.vue'
 	import BaseButton from '@/components/ui/BaseButton.vue'
@@ -8,6 +8,7 @@
 	import { useOfficeNow } from '@/composables/useOfficeNow'
 	import { useSettings } from '@/composables/useSettings'
 	import { useTranslate } from '@/composables/useTranslate'
+	import type { TBooking } from '@/domain/booking'
 	import { buildDayIntervals, type TDayInterval, type TTimeRange } from '@/domain/slots'
 	import { toMinutes } from '@/domain/time'
 
@@ -19,13 +20,18 @@
 			Free: 'Свободно',
 			Book: 'Забронировать',
 			BookRange: 'Забронировать, свободно {start}–{end}',
-			Past: 'Прошло'
+			Past: 'Прошло',
+			Edit: 'Изменить',
+			EditBooking: 'Изменить бронь {start}–{end}, {title}',
+			DeleteBooking: 'Удалить бронь {start}–{end}, {title}'
 		}
 	}
 
 
 	const emit = defineEmits<{
 		book: [range: TTimeRange]
+		edit: [booking: TBooking]
+		delete: [booking: TBooking]
 	}>()
 
 
@@ -43,7 +49,14 @@
 	const { items, loading, error, refresh } = useBookings(toRef(props, 'date'))
 
 
+	// DATA
+	const refRoot = useTemplateRef<HTMLElement>('refRoot')
+	let hadFocus = false
+
+
 	// METHODS
+	const getNames = ({ start, end, title }: TBooking) => ({ start, end, title: title || t('Untitled') })
+
 	const getDuration = (interval: TDayInterval) => toMinutes(interval.end) - toMinutes(interval.start)
 
 
@@ -54,10 +67,20 @@
 		step: settings.value.slotStep,
 		now: now.value
 	}))
+
+
+	// EVENTS
+	// The focused button may disappear together with its interval: keep the keyboard user in the schedule
+	onBeforeUpdate(() => {
+		hadFocus = !!refRoot.value?.contains(document.activeElement)
+	})
+	onUpdated(() => {
+		if (hadFocus && document.activeElement === document.body) refRoot.value?.focus()
+	})
 </script>
 
 <template>
-	<section class="schedule" :aria-label="t('Schedule')" :aria-busy="loading">
+	<section ref="refRoot" class="schedule" tabindex="-1" :aria-label="t('Schedule')" :aria-busy="loading">
 		<BaseAlert v-if="error">
 			{{ formatError(error.code) }}
 			<template #action>
@@ -79,7 +102,18 @@
 				>
 					<p class="schedule__time">{{ interval.start }}–{{ interval.end }}</p>
 
-					<BookingCard v-if="interval.type === 'booking'" :booking="interval.booking" :status="interval.status" />
+					<BookingCard v-if="interval.type === 'booking'" :booking="interval.booking" :status="interval.status">
+						<div v-if="interval.status === 'upcoming'" class="schedule__actions">
+							<BaseButton
+								:aria-label="t('EditBooking', getNames(interval.booking))"
+								@click="emit('edit', interval.booking)"
+							>{{ t('Edit') }}</BaseButton>
+							<BaseButton
+								:aria-label="t('DeleteBooking', getNames(interval.booking))"
+								@click="emit('delete', interval.booking)"
+							>{{ t('Delete') }}</BaseButton>
+						</div>
+					</BookingCard>
 					<div v-else class="schedule__gap" :class="`-${interval.type}`">
 						<p>{{ interval.type === 'free' ? t('Free') : t('Past') }}</p>
 						<BaseButton
@@ -98,6 +132,7 @@
 	.schedule {
 		display: grid;
 		gap: 12px;
+		outline-offset: 4px;
 	}
 
 	.schedule__message {
@@ -134,6 +169,11 @@
 		@media (width >= 768px) {
 			padding-top: 10px;
 		}
+	}
+
+	.schedule__actions {
+		display: flex;
+		gap: 8px;
 	}
 
 	.schedule__gap {
