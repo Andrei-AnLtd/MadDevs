@@ -172,7 +172,7 @@ tests/e2e/
 | ☑ | 8. Изменение и удаление | `Add booking editing and deletion` | Полный набор операций |
 | ☑ | 9. Настройки офиса | `Add office settings` | Шаг, таймзона, перенос даты, проверка сбоев |
 | ☑ | 10. Адаптивность и доступность | `Improve mobile layout and accessibility` | Работа с телефона и клавиатуры |
-| ☐ | 11. E2E | `Cover main scenarios with E2E tests` | Полный прогон сценариев |
+| ☑ | 11. E2E | `Cover main scenarios with E2E tests` | Полный прогон сценариев |
 | ☐ | 12. Сдача | `Complete documentation` | README, переписка, демо |
 
 ### Этап 1. Каркас
