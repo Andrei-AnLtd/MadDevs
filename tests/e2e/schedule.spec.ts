@@ -6,17 +6,18 @@ test('shows demo bookings around a fixed office time', async ({ page }) => {
 	await openApp(page)
 
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Бронирование переговорной')
-	await expect(page.getByText('В офисе 10:07, Бишкек')).toContainText('у вас 13:07')
+	await expect(page.getByText('Сейчас 10:07')).toBeVisible()
 	await expect(page.getByRole('heading', { level: 2 })).toHaveText('вторник, 22 декабря')
 
-	await expect(page.getByText('Жирным показано время офиса (Бишкек)')).toBeVisible()
+	// The office has the same time, so there is nothing to explain
+	await expect(page.getByRole('tooltip', { includeHidden: true })).toHaveCount(0)
 
 	// The demo dates come from the mock server, so it lives by the same fixed clock
 	await expect(getItems(page)).toHaveText([
 		/09:00–09:30.*Планёрка.*Завершена/s,
 		/09:30–10:00.*Прошло/s,
 		/10:00–11:00.*Свободно/s,
-		/11:00–12:30.*у вас 14:00–15:30.*Демо для заказчика.*Предстоит/s,
+		/11:00–12:30.*Демо для заказчика.*Предстоит/s,
 		/12:30–16:00.*Свободно/s,
 		/16:00–17:00.*Собеседование.*Предстоит/s,
 		/17:00–18:00.*Свободно/s
@@ -67,16 +68,4 @@ test('does not follow unfinished dates', async ({ page }) => {
 	await page.keyboard.press('Shift+Tab')
 	await page.keyboard.press('Shift+Tab')
 	await expect(input).toHaveValue(TODAY)
-})
-
-test.describe('in the office time zone', () => {
-	test.use({ timezoneId: 'Asia/Bishkek' })
-
-	test('shows a single time', async ({ page }) => {
-		await openApp(page)
-		await expect(getItems(page)).toHaveCount(7)
-
-		await expect(page.getByText('у вас')).toHaveCount(0)
-		await expect(page.getByText('Жирным показано время офиса')).toHaveCount(0)
-	})
 })

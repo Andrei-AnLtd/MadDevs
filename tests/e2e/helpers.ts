@@ -6,7 +6,7 @@ import type { TDatabase } from '../../src/mocks/storage'
 
 
 // CONST
-/** 10:07 in Bishkek, 13:07 in Tokyo, where the test browser lives */
+/** 10:07 in Bishkek: both in the office and in the test browser */
 export const NOW = new Date('2026-12-22T04:07:00Z')
 export const STORAGE_KEY = 'meeting-room-booking'
 export const TODAY = '2026-12-22'

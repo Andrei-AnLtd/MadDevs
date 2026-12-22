@@ -28,19 +28,20 @@ test('applies a new step and keeps old bookings editable', async ({ page }) => {
 	await expect(getItems(page).filter({ hasText: 'Ретро команды' })).toContainText('12:15–13:15')
 })
 
-test('moves "today" and local time to another office time zone', async ({ page }) => {
-	await openApp(page, { bookings: [booking('Ретро', '2026-12-21', '12:00', '13:00')] })
+test('moves "today" to another office time zone and shows the time of the user', async ({ page }) => {
+	await openApp(page, { bookings: [booking('Ретро', '2026-12-21', '14:00', '15:00')] })
 	const settings = await openSettings(page)
 	await settings.getByLabel('Часовой пояс офиса').selectOption('Нью-Йорк (UTC-5)')
 	await settings.getByRole('button', { name: 'Сохранить' }).click()
 
 	// 10:07 in Bishkek is 23:07 of the previous day in New York
-	await expect(page.getByText('В офисе 23:07, Нью-Йорк')).toContainText('у вас 22 дек., 13:07')
+	await expect(page.getByText('Сейчас 10:07, 22 дек.')).toBeVisible()
 	await expect(page.getByRole('heading', { level: 2 })).toHaveText('понедельник, 21 декабря')
-	await expect(getItems(page).filter({ hasText: 'Ретро' })).toContainText(/12:00–13:00.*у вас 22 дек., 02:00–03:00.*Завершена/s)
+	await expect(getItems(page).filter({ hasText: 'Ретро' })).toContainText(/01:00–02:00.*22 дек\..*Завершена/s)
 
 	await page.reload()
-	await expect(page.getByText('В офисе 23:07, Нью-Йорк')).toBeVisible()
+	await page.getByText('Сейчас 10:07, 22 дек.').hover()
+	await expect(page.getByRole('tooltip')).toHaveText('В офисе (Нью-Йорк): 21 дек., 23:07')
 })
 
 test('locks the date of a booking when moving is not allowed', async ({ page }) => {

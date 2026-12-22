@@ -9,7 +9,6 @@ test('creates a booking from a free gap', async ({ page }) => {
 	const dialog = page.getByRole('dialog', { name: 'Новая бронь' })
 	await expect(dialog.getByLabel('Начало')).toHaveValue('13:00')
 	await expect(dialog.getByLabel('Конец')).toHaveValue('14:00')
-	await expect(dialog.getByText('у вас 16:00–17:00')).toBeVisible()
 
 	await dialog.getByLabel('Начало').selectOption('15:00')
 	await dialog.getByLabel('Название').fill('Ретро')

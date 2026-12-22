@@ -13,7 +13,8 @@ export default defineConfig({
 	use: {
 		baseURL: `http://localhost:${PORT}`,
 		locale: 'ru-RU',
-		timezoneId: 'Asia/Tokyo',
+		// The same as the default office zone; local-time.spec.ts covers the others
+		timezoneId: 'Asia/Bishkek',
 		trace: 'retain-on-failure'
 	},
 	projects: [

@@ -1,9 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { getInstant, getLocalRange, getZonedTime } from './officeTime'
-
-
-const range = (date: string, start: string, end: string) => ({ date, start, end })
+import { getInstant, getLocalTime, getZonedTime } from './officeTime'
 
 
 describe('getZonedTime', () => {
@@ -36,19 +33,13 @@ describe('getInstant', () => {
 })
 
 
-describe('getLocalRange', () => {
+describe('getLocalTime', () => {
 	it('converts office time to the user zone', () => {
-		expect(getLocalRange(range('2026-12-22', '10:00', '11:00'), 'Asia/Bishkek', 'Asia/Tokyo'))
-			.toEqual(range('2026-12-22', '13:00', '14:00'))
+		expect(getLocalTime('2026-12-22', '10:00', 'Asia/Bishkek', 'Asia/Tokyo')).toEqual({ date: '2026-12-22', time: '13:00' })
+		expect(getLocalTime('2026-12-22', '10:00', 'Asia/Bishkek', 'Asia/Bishkek')).toEqual({ date: '2026-12-22', time: '10:00' })
 	})
 
 	it('moves to another day when needed', () => {
-		expect(getLocalRange(range('2026-12-22', '09:00', '10:00'), 'Asia/Tokyo', 'America/New_York'))
-			.toEqual(range('2026-12-21', '19:00', '20:00'))
-	})
-
-	it('returns null when the clocks match, even in different zones', () => {
-		expect(getLocalRange(range('2026-12-22', '10:00', '11:00'), 'Asia/Bishkek', 'Asia/Bishkek')).toBeNull()
-		expect(getLocalRange(range('2026-12-22', '10:00', '11:00'), 'Asia/Bishkek', 'Asia/Dhaka')).toBeNull()
+		expect(getLocalTime('2026-12-22', '09:00', 'Asia/Tokyo', 'America/New_York')).toEqual({ date: '2026-12-21', time: '19:00' })
 	})
 })

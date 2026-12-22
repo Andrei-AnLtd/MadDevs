@@ -3,6 +3,7 @@
 	import BookingCard from '@/components/BookingCard.vue'
 	import BaseAlert from '@/components/ui/BaseAlert.vue'
 	import BaseButton from '@/components/ui/BaseButton.vue'
+	import BaseTooltip from '@/components/ui/BaseTooltip.vue'
 	import { useBookings } from '@/composables/useBookings'
 	import { useFormat } from '@/composables/useFormat'
 	import { useOfficeNow } from '@/composables/useOfficeNow'
@@ -16,15 +17,14 @@
 	const translate = {
 		ru: {
 			Schedule: 'Расписание',
-			TimeNote: 'Жирным показано время офиса ({zone}), обычным — ваше местное.',
 			Empty: 'На этот день броней нет',
 			Free: 'Свободно',
 			Book: 'Забронировать',
-			BookRange: 'Забронировать, свободно {start}–{end}',
+			BookRange: 'Забронировать, свободно {time}',
 			Past: 'Прошло',
 			Edit: 'Изменить',
-			EditBooking: 'Изменить бронь {start}–{end}, {title}',
-			DeleteBooking: 'Удалить бронь {start}–{end}, {title}'
+			EditBooking: 'Изменить бронь {time}, {title}',
+			DeleteBooking: 'Удалить бронь {time}, {title}'
 		}
 	}
 
@@ -44,7 +44,7 @@
 
 	// USE
 	const { t } = useTranslate(translate)
-	const { formatError, formatLocalRange, formatTimeZone } = useFormat()
+	const { formatError, formatOfficeTime, formatRange } = useFormat()
 	const { settings } = useSettings()
 	const now = useOfficeNow()
 	const { items, loading, error, refresh } = useBookings(toRef(props, 'date'))
@@ -56,7 +56,16 @@
 
 
 	// METHODS
-	const getNames = ({ start, end, title }: TBooking) => ({ start, end, title: title || t('Untitled') })
+	const getNames = (booking: TBooking) => ({
+		time: getTimeName(booking),
+		title: booking.title || t('Untitled')
+	})
+
+	const getTimeName = ({ start, end }: TTimeRange): string => {
+		const { day, time } = formatRange({ date: props.date, start, end })
+
+		return day ? `${day}, ${time}` : time
+	}
 
 	const getDuration = (interval: TDayInterval) => toMinutes(interval.end) - toMinutes(interval.start)
 
@@ -67,8 +76,11 @@
 		bookings: items.value ?? [],
 		step: settings.value.slotStep,
 		now: now.value
-	}).map(interval => ({ ...interval, localTime: formatLocalRange({ date: props.date, ...interval }) })))
-	const hasLocalTime = computed(() => intervals.value.some(interval => interval.localTime))
+	}).map(interval => {
+		const range = { date: props.date, start: interval.start, end: interval.end }
+
+		return { ...interval, local: formatRange(range), officeTime: formatOfficeTime(range) }
+	}))
 
 
 	// EVENTS
@@ -94,7 +106,6 @@
 
 		<template v-if="items">
 			<p v-if="!items.length" class="schedule__message">{{ t('Empty') }}</p>
-			<p v-if="hasLocalTime" class="schedule__note">{{ t('TimeNote', { zone: formatTimeZone(settings.timeZone) }) }}</p>
 
 			<ol class="schedule__list" :class="{ '-loading': loading }">
 				<li
@@ -104,8 +115,8 @@
 					:style="{ '--duration': getDuration(interval) }"
 				>
 					<p class="schedule__time">
-						<span class="schedule__office">{{ interval.start }}–{{ interval.end }}</span>
-						<span v-if="interval.localTime" class="schedule__local">{{ interval.localTime }}</span>
+						<BaseTooltip :text="interval.officeTime">{{ interval.local.time }}</BaseTooltip>
+						<span v-if="interval.local.day" class="schedule__day">{{ interval.local.day }}</span>
 					</p>
 
 					<BookingCard v-if="interval.type === 'booking'" :booking="interval.booking" :status="interval.status">
@@ -124,7 +135,7 @@
 						<p>{{ interval.type === 'free' ? t('Free') : t('Past') }}</p>
 						<BaseButton
 							v-if="interval.type === 'free' && interval.suggestion"
-							:aria-label="t('BookRange', { start: interval.start, end: interval.end })"
+							:aria-label="t('BookRange', { time: getTimeName(interval) })"
 							@click="emit('book', interval.suggestion)"
 						>{{ t('Book') }}</BaseButton>
 					</div>
@@ -142,11 +153,6 @@
 	}
 
 	.schedule__message {
-		color: var(--Color-Muted);
-	}
-
-	.schedule__note {
-		font: var(--Font-Small);
 		color: var(--Color-Muted);
 	}
 
@@ -168,7 +174,7 @@
 		gap: 4px 16px;
 
 		@media (width >= 768px) {
-			grid-template-columns: 172px minmax(0, 1fr);
+			grid-template-columns: 104px minmax(0, 1fr);
 			min-height: max(56px, calc(var(--duration) * 0.9px));
 		}
 	}
@@ -178,6 +184,7 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 0 10px;
+		font: var(--Font-TextBold);
 		font-variant-numeric: tabular-nums;
 
 		@media (width >= 768px) {
@@ -186,11 +193,7 @@
 		}
 	}
 
-	.schedule__office {
-		font: var(--Font-TextBold);
-	}
-
-	.schedule__local {
+	.schedule__day {
 		font: var(--Font-Small);
 		color: var(--Color-Muted);
 	}

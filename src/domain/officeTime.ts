@@ -9,10 +9,9 @@ export interface TZonedTime {
 	minutes: number
 }
 
-export interface TLocalRange {
+export interface TLocalTime {
 	date: string
-	start: string
-	end: string
+	time: string
 }
 
 
@@ -68,20 +67,9 @@ export const getInstant = (date: string, time: string, timeZone: string): Date =
 	return new Date(wallClock - getOffset(approximate, timeZone))
 }
 
-/** Office time range on the user's clock, or null when both clocks show the same */
-export const getLocalRange = (
-	range: { date: string, start: string, end: string },
-	officeZone: string,
-	userZone: string
-): TLocalRange | null => {
-	const start = getZonedTime(getInstant(range.date, range.start, officeZone), userZone)
-	const end = getZonedTime(getInstant(range.date, range.end, officeZone), userZone)
+/** The same moment on another clock: office time → user time */
+export const getLocalTime = (date: string, time: string, officeZone: string, userZone: string): TLocalTime => {
+	const local = getZonedTime(getInstant(date, time, officeZone), userZone)
 
-	if (start.date === range.date && toTime(start.minutes) === range.start) return null
-
-	return {
-		date: start.date,
-		start: toTime(start.minutes),
-		end: toTime(end.minutes)
-	}
+	return { date: local.date, time: toTime(local.minutes) }
 }
