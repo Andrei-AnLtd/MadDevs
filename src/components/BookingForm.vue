@@ -22,6 +22,7 @@
 			past: 'прошло',
 			busy: 'занято',
 			ListFailed: 'Не удалось узнать, какое время занято. Сервер проверит это при сохранении.',
+			OfficeTime: 'Время офиса, {localTime}',
 			StartsNow: 'Бронь начнётся сразу. Изменить или отменить её будет нельзя.',
 			Conflict: 'Это время только что заняли. Расписание обновлено, ваши данные сохранены: выберите другое время.'
 		}
@@ -135,7 +136,7 @@
 				<BaseSelect v-bind="field" v-model="fields.end" :options="toOptions(endOptions)" />
 			</BaseField>
 		</div>
-		<p v-if="localTime" class="form__local">{{ localTime }}</p>
+		<p v-if="localTime" class="form__local">{{ t('OfficeTime', { localTime }) }}</p>
 
 		<BaseField v-slot="{ field }" :label="t('Title')">
 			<input v-bind="field" v-model="fields.title" type="text" class="control" :maxlength="MAX_TITLE_LENGTH" autocomplete="off" />

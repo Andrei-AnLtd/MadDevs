@@ -37,7 +37,7 @@ test('moves "today" and local time to another office time zone', async ({ page }
 	// 10:07 in Bishkek is 23:07 of the previous day in New York
 	await expect(page.getByText('В офисе 23:07, Нью-Йорк')).toContainText('у вас 22 дек., 13:07')
 	await expect(page.getByRole('heading', { level: 2 })).toHaveText('понедельник, 21 декабря')
-	await expect(getItems(page).filter({ hasText: 'Ретро' })).toContainText(/12:00–13:00.*Завершена.*у вас 22 дек., 02:00–03:00/s)
+	await expect(getItems(page).filter({ hasText: 'Ретро' })).toContainText(/12:00–13:00.*у вас 22 дек., 02:00–03:00.*Завершена/s)
 
 	await page.reload()
 	await expect(page.getByText('В офисе 23:07, Нью-Йорк')).toBeVisible()

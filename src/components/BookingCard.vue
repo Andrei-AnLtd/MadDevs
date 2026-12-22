@@ -1,6 +1,4 @@
 <script setup lang="ts">
-	import { computed } from 'vue'
-	import { useFormat } from '@/composables/useFormat'
 	import { useTranslate } from '@/composables/useTranslate'
 	import type { TBooking, TBookingStatus } from '@/domain/booking'
 
@@ -22,21 +20,13 @@
 
 	// USE
 	const { t } = useTranslate(translate)
-	const { formatLocalRange } = useFormat()
-
-
-	// COMPUTED
-	const localTime = computed(() => formatLocalRange(props.booking))
 </script>
 
 <template>
 	<article class="card" :class="`-${props.status}`">
 		<div class="card__content">
 			<h3 class="card__title">{{ props.booking.title || t('Untitled') }}</h3>
-			<p class="card__info">
-				<span class="card__status">{{ t(props.status) }}</span>
-				<span v-if="localTime">{{ localTime }}</span>
-			</p>
+			<p class="card__status">{{ t(props.status) }}</p>
 		</div>
 		<slot />
 	</article>
@@ -75,15 +65,8 @@
 		overflow-wrap: anywhere;
 	}
 
-	.card__info {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 12px;
-		font: var(--Font-Small);
-		font-variant-numeric: tabular-nums;
-	}
-
 	.card__status {
+		font: var(--Font-Small);
 		font-weight: 600;
 	}
 </style>

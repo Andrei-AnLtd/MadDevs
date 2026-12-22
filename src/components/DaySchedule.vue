@@ -16,6 +16,7 @@
 	const translate = {
 		ru: {
 			Schedule: 'Расписание',
+			TimeNote: 'Жирным показано время офиса ({zone}), обычным — ваше местное.',
 			Empty: 'На этот день броней нет',
 			Free: 'Свободно',
 			Book: 'Забронировать',
@@ -43,7 +44,7 @@
 
 	// USE
 	const { t } = useTranslate(translate)
-	const { formatError } = useFormat()
+	const { formatError, formatLocalRange, formatTimeZone } = useFormat()
 	const { settings } = useSettings()
 	const now = useOfficeNow()
 	const { items, loading, error, refresh } = useBookings(toRef(props, 'date'))
@@ -66,7 +67,8 @@
 		bookings: items.value ?? [],
 		step: settings.value.slotStep,
 		now: now.value
-	}))
+	}).map(interval => ({ ...interval, localTime: formatLocalRange({ date: props.date, ...interval }) })))
+	const hasLocalTime = computed(() => intervals.value.some(interval => interval.localTime))
 
 
 	// EVENTS
@@ -92,6 +94,7 @@
 
 		<template v-if="items">
 			<p v-if="!items.length" class="schedule__message">{{ t('Empty') }}</p>
+			<p v-if="hasLocalTime" class="schedule__note">{{ t('TimeNote', { zone: formatTimeZone(settings.timeZone) }) }}</p>
 
 			<ol class="schedule__list" :class="{ '-loading': loading }">
 				<li
@@ -100,7 +103,10 @@
 					class="schedule__item"
 					:style="{ '--duration': getDuration(interval) }"
 				>
-					<p class="schedule__time">{{ interval.start }}–{{ interval.end }}</p>
+					<p class="schedule__time">
+						<span class="schedule__office">{{ interval.start }}–{{ interval.end }}</span>
+						<span v-if="interval.localTime" class="schedule__local">{{ interval.localTime }}</span>
+					</p>
 
 					<BookingCard v-if="interval.type === 'booking'" :booking="interval.booking" :status="interval.status">
 						<div v-if="interval.status === 'upcoming'" class="schedule__actions">
@@ -139,6 +145,11 @@
 		color: var(--Color-Muted);
 	}
 
+	.schedule__note {
+		font: var(--Font-Small);
+		color: var(--Color-Muted);
+	}
+
 	.schedule__list {
 		display: grid;
 		gap: 6px;
@@ -157,18 +168,31 @@
 		gap: 4px 16px;
 
 		@media (width >= 768px) {
-			grid-template-columns: 104px minmax(0, 1fr);
+			grid-template-columns: 172px minmax(0, 1fr);
 			min-height: max(56px, calc(var(--duration) * 0.9px));
 		}
 	}
 
 	.schedule__time {
-		font: var(--Font-TextBold);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 10px;
 		font-variant-numeric: tabular-nums;
 
 		@media (width >= 768px) {
-			padding-top: 10px;
+			flex-direction: column;
+			padding-top: 8px;
 		}
+	}
+
+	.schedule__office {
+		font: var(--Font-TextBold);
+	}
+
+	.schedule__local {
+		font: var(--Font-Small);
+		color: var(--Color-Muted);
 	}
 
 	.schedule__actions {
