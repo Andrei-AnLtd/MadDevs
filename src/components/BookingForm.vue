@@ -7,9 +7,11 @@
 	import { useBookingForm } from '@/composables/useBookingForm'
 	import { useFormat } from '@/composables/useFormat'
 	import { useOfficeNow } from '@/composables/useOfficeNow'
+	import { useSettings } from '@/composables/useSettings'
 	import { useTranslate } from '@/composables/useTranslate'
 	import { MAX_TITLE_LENGTH, type TBooking, type TBookingField, type TBookingInput } from '@/domain/booking'
 	import type { TTimeOption } from '@/domain/slots'
+	import { isDate } from '@/domain/time'
 
 
 	const translate = {
@@ -18,6 +20,7 @@
 			End: 'Конец',
 			Title: 'Название (необязательно)',
 			Create: 'Забронировать',
+			OfficeZone: 'По часовому поясу офиса ({zone})',
 			DateLocked: 'Перенос на другую дату отключён в настройках',
 			past: 'прошло',
 			busy: 'занято',
@@ -45,7 +48,8 @@
 
 	// USE
 	const { t } = useTranslate(translate)
-	const { formatError } = useFormat()
+	const { formatError, formatLocalTime, formatTimeZone } = useFormat()
+	const { settings } = useSettings()
 	const now = useOfficeNow()
 	const {
 		fields,
@@ -93,6 +97,11 @@
 
 
 	// COMPUTED
+	/** The user's clock differs from the office one. While the date is empty, today is used */
+	const isOtherZone = computed(() => !!formatLocalTime({
+		...fields,
+		date: isDate(fields.date) ? fields.date : now.value.date
+	}))
 	/** Errors of a certain field are shown next to it, the rest go here */
 	const formError = computed(() => {
 		if (blocker.value) return formatError(blocker.value)
@@ -134,6 +143,7 @@
 				<BaseSelect v-bind="field" v-model="fields.end" :options="toOptions(endOptions)" />
 			</BaseField>
 		</div>
+		<p v-if="isOtherZone" class="form__zone">{{ t('OfficeZone', { zone: formatTimeZone(settings.timeZone) }) }}</p>
 
 		<BaseField v-slot="{ field }" :label="t('Title')">
 			<input v-bind="field" v-model="fields.title" type="text" class="control" :maxlength="MAX_TITLE_LENGTH" autocomplete="off" />
@@ -163,6 +173,12 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 12px;
+	}
+
+	.form__zone {
+		margin-top: -10px;
+		font: var(--Font-Small);
+		color: var(--Color-Muted);
 	}
 
 	.form__buttons {

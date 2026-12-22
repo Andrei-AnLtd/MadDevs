@@ -29,13 +29,17 @@ test.describe('three hours ahead of the office', () => {
 		await expect(tooltip.filter({ hasText: '13:07' })).toHaveText('У вас: 13:07')
 	})
 
-	test('dialogs use office time only', async ({ page }) => {
+	test('dialogs use office time and say so', async ({ page }) => {
 		await openApp(page, { bookings: [MEETING] })
 		const dialog = page.getByRole('dialog')
 
 		await page.getByRole('button', { name: 'Изменить бронь 12:00–13:00, Ретро' }).click()
 		await expect(dialog.getByLabel('Начало').locator('option:checked')).toHaveText('12:00')
-		await expect(dialog.getByText('У вас')).toHaveCount(0)
+		await expect(dialog.getByText('По часовому поясу офиса (Бишкек)')).toBeVisible()
+		await expectAccessible(page)
+		await dialog.getByLabel('Дата').fill('')
+		await expect(dialog.getByText('По часовому поясу офиса (Бишкек)')).toBeVisible()
+		await dialog.getByLabel('Дата').fill(TODAY)
 		await dialog.getByLabel('Начало').selectOption({ label: '14:30' })
 		await dialog.getByRole('button', { name: 'Сохранить' }).click()
 		await expect(dialog).toBeHidden()
