@@ -27,6 +27,11 @@
 	}>()
 
 
+	// CONST
+	const MIN_DATE = '2000-01-01'
+	const MAX_DATE = '2099-12-31'
+
+
 	// USE
 	const { t } = useTranslate(translate)
 	const { formatDate } = useFormat()
@@ -37,9 +42,14 @@
 	const move = (days: number) => emit('update:modelValue', addDays(props.modelValue, days))
 
 	const onInput = (event: Event) => {
-		const { value } = event.target as HTMLInputElement
-		// The browser gives an empty value while the date is being typed
-		if (isDate(value)) emit('update:modelValue', value)
+		const { value, validity } = event.target as HTMLInputElement
+		// While the date is being typed, the value is empty or has a year like 0002
+		if (isDate(value) && validity.valid) emit('update:modelValue', value)
+	}
+
+	/** An unfinished date must not stay next to the schedule of another day */
+	const onBlur = (event: Event) => {
+		(event.target as HTMLInputElement).value = props.modelValue
 	}
 
 
@@ -63,9 +73,12 @@
 				type="date"
 				class="control dates__input"
 				required
+				:min="MIN_DATE"
+				:max="MAX_DATE"
 				:value="props.modelValue"
 				:aria-label="t('Date')"
 				@change="onInput"
+				@blur="onBlur"
 			/>
 			<BaseButton variant="icon" :aria-label="t('NextDay')" @click="move(1)">
 				<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

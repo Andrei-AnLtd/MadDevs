@@ -49,3 +49,20 @@ test('recovers after a failed load', async ({ page }) => {
 	await expect(getItems(page)).toHaveCount(3)
 	await expect(page.getByRole('alert')).toBeHidden()
 })
+
+test('does not follow unfinished dates', async ({ page }) => {
+	await openApp(page, { bookings: [] })
+	const input = page.getByLabel('Дата')
+	const title = page.getByRole('heading', { level: 2 })
+
+	await input.fill('0202-12-23')
+	await expect(title).toHaveText('вторник, 22 декабря')
+
+	// The field shows the same day as the schedule once the user leaves it
+	await input.focus()
+	await page.keyboard.press('Backspace')
+	await expect(input).toHaveValue('')
+	await page.keyboard.press('Shift+Tab')
+	await page.keyboard.press('Shift+Tab')
+	await expect(input).toHaveValue(TODAY)
+})
