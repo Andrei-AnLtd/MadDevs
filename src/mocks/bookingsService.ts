@@ -62,14 +62,17 @@ const assertValid = (input: TBookingInput, database: TDatabase, original?: TBook
 	if (violation) throw new ServiceError(violation.code === 'CONFLICT' ? 409 : 422, violation.code, violation.field)
 }
 
-/** Acts as if somebody took the time a moment earlier, so the refreshed list shows a real conflict */
-const simulateConflict = (input: TBookingInput, database: TDatabase): never => {
-	const { date, start, end } = input
+/**
+ * Acts as if somebody took the time a moment earlier, so the refreshed list shows a real conflict.
+ * Nobody can take the time the edited booking already holds, so such a request is let through.
+ */
+const simulateConflict = (input: TBookingInput, database: TDatabase, original?: TBooking): void => {
+	if (original && hasOverlap(original, input)) return
+	if (!takeFailure(database, 'conflict')) return
 
-	if (!database.bookings.some(booking => hasOverlap(booking, input))) {
-		database.bookings.push({ id: crypto.randomUUID(), date, start, end, title: 'Чужая бронь' })
-		saveDatabase(database)
-	}
+	const { date, start, end } = input
+	database.bookings.push({ id: crypto.randomUUID(), date, start, end, title: 'Чужая бронь' })
+	saveDatabase(database)
 
 	throw new ServiceError(409, 'CONFLICT', 'start')
 }
@@ -101,7 +104,7 @@ export const createBooking = (body: unknown): TBooking => {
 
 	const input = toInput(body)
 	assertValid(input, database)
-	if (takeFailure(database, 'conflict')) simulateConflict(input, database)
+	simulateConflict(input, database)
 
 	const booking: TBooking = { id: crypto.randomUUID(), ...input }
 	database.bookings.push(booking)
@@ -117,7 +120,7 @@ export const updateBooking = (id: string, body: unknown): TBooking => {
 	const original = findEditable(id, database)
 	const input = toInput(body, original)
 	assertValid(input, database, original)
-	if (takeFailure(database, 'conflict')) simulateConflict(input, database)
+	simulateConflict(input, database, original)
 
 	const booking: TBooking = { id, ...input }
 	database.bookings = database.bookings.map(item => item.id === id ? booking : item)

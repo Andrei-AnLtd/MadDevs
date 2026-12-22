@@ -184,11 +184,12 @@ describe('one-time failures', () => {
 		expect((await request('POST', '/api/bookings', { ...input, start: '11:00', end: '12:00' })).status).toBe(201)
 	})
 
-	it('conflict does not overlap the booking being edited', async () => {
+	it('conflict waits until an edited booking moves to other time', async () => {
 		setDatabase({ bookings: [booking('a', TOMORROW, '10:00', '11:00')], nextFailure: 'conflict' })
 
-		expect((await request('PATCH', '/api/bookings/a', { end: '11:30' })).status).toBe(409)
-		expect(getDatabase().bookings).toHaveLength(1)
+		expect((await request('PATCH', '/api/bookings/a', { end: '11:30' })).status).toBe(200)
+		expect((await request('PATCH', '/api/bookings/a', { start: '14:00', end: '15:00' })).status).toBe(409)
+		expect(getDatabase().bookings).toMatchObject([{ id: 'a', start: '10:00' }, { start: '14:00', end: '15:00' }])
 	})
 
 	it('save-error and load-error answer 500 once', async () => {
