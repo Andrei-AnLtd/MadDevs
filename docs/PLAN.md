@@ -157,7 +157,7 @@ tests/e2e/
 |---|---|---|---|
 | ☑ | 1. Каркас | `Set up Vue, TypeScript, i18n and test tooling` | Пустая страница, все скрипты работают |
 | ☑ | 2. Правила и время | `Add booking rules and office time` | Тесты правил |
-| ☐ | 3. Слоты и интервалы | `Add time slots and day intervals` | Тесты слотов |
+| ☑ | 3. Слоты и интервалы | `Add time slots and day intervals` | Тесты слотов |
 | ☐ | 4. Mock-сервер | `Add mock booking API` | API отвечает в браузере |
 | ☐ | 5. Сетевой слой и данные | `Add API client and data composables` | Тесты загрузки и ошибок |
 | ☐ | 6. Просмотр дня | `Add day schedule` | Брони на выбранную дату |
