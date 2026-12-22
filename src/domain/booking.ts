@@ -40,3 +40,5 @@ export const WORK_END = 18 * 60
 
 export const MIN_DURATION = 30
 export const MAX_DURATION = 120
+
+export const MAX_TITLE_LENGTH = 100

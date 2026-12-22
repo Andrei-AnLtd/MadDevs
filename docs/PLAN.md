@@ -24,7 +24,7 @@
 Pinia, UI-библиотеку и библиотеку форм не берём: одна форма и один экран.
 
 На что смотреть при установке:
-- В MSW 3 импорты разнесены: `msw/http`, `msw/browser`, `msw/node`, `msw/utils/delay`. Примеры для MSW 2 не подходят.
+- В MSW 3 импорты разнесены: `msw/http`, `msw/browser`, `msw/node`, `msw/utils/delay`. Опция `onUnhandledRequest` теперь называется `onUnhandledFrame`. Примеры для MSW 2 не подходят.
 - TypeScript 6: эту версию npm выбрал совместимой с остальными пакетами, `vue-tsc` с ней работает.
 
 ## 3. Бизнес-правила
@@ -84,7 +84,7 @@ Pinia, UI-библиотеку и библиотеку форм не берём:
 | `GET /api/settings` | `200` | |
 | `PATCH /api/settings` | `200` | `422` |
 
-- Тело ошибки: `{ code: TErrorCode }`. Текст подбирает UI по коду.
+- Тело ошибки: `{ code, field? }`. `field` указывает на поле формы, текст подбирает UI по коду.
 - `409` означает только пересечение. Начавшаяся бронь: `422 BOOKING_LOCKED`. Запрещённый перенос даты: `422 DATE_CHANGE_DISABLED`.
 - `/api/settings` расширяет контракт из ТЗ: сервер должен проверять брони по тем же настройкам, что и UI.
 
@@ -113,6 +113,7 @@ src/
     officeTime.ts            время офиса, перевод в пояс пользователя
     time.ts                  разбор HH:mm и дат, перевод в минуты
     settings.ts              тип, значения по умолчанию, список зон
+    errors.ts                коды ошибок сервера
   api/
     httpClient.ts            fetch, разбор ответа, ApiError
     bookingsApi.ts
@@ -158,7 +159,7 @@ tests/e2e/
 | ☑ | 1. Каркас | `Set up Vue, TypeScript, i18n and test tooling` | Пустая страница, все скрипты работают |
 | ☑ | 2. Правила и время | `Add booking rules and office time` | Тесты правил |
 | ☑ | 3. Слоты и интервалы | `Add time slots and day intervals` | Тесты слотов |
-| ☐ | 4. Mock-сервер | `Add mock booking API` | API отвечает в браузере |
+| ☑ | 4. Mock-сервер | `Add mock booking API` | API отвечает в браузере |
 | ☐ | 5. Сетевой слой и данные | `Add API client and data composables` | Тесты загрузки и ошибок |
 | ☐ | 6. Просмотр дня | `Add day schedule` | Брони на выбранную дату |
 | ☐ | 7. Создание брони | `Add booking form with conflict handling` | Новая бронь, обработка `409` |
